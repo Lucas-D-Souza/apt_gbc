@@ -804,7 +804,7 @@
     "LV_USE_LINUX_DRM": false,
     "LV_USE_LINUX_FBDEV": false,
     "LV_USE_LIST": true,
-    "LV_USE_LODEPNG": false,
+    "LV_USE_LODEPNG": true,
     "LV_USE_LOG": false,
     "LV_USE_LZ4": false,
     "LV_USE_MATRIX": false,

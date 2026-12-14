@@ -88,4 +88,5 @@ $<TARGET_FILE:__idf_lvgl__lvgl>
 $<TARGET_FILE:__idf_waveshare__esp_lcd_sh8601>
 $<TARGET_FILE:__idf_main>
 $<TARGET_FILE:__idf_SensorLib>
+$<TARGET_FILE:__idf_apt_splash>
 $<TARGET_FILE:__idf_bsp_twatch_ultra>

@@ -17,6 +17,7 @@
 #include "lvgl.h"
 
 #include "emu_hal.hpp"
+#include "apt_splash.hpp"
 
 extern "C" {
 #include "gnuboy.h"
@@ -870,8 +871,28 @@ extern "C" void app_main(void)
         emu_hal::reboot_to_factory();
     }
 
+    apt_splash::SplashScreen splash;
+    if (emu_hal::display_lock(500)) {
+        splash.show({
+            .app_id          = "gbc",
+            .title           = "GBC Emu",
+            .subtitle        = "Emulador Game Boy Color",
+            .fallback_symbol = LV_SYMBOL_PLAY,
+            .accent_hex      = 0x8B5CF6,
+            .min_duration_ms = 1300,
+        });
+        emu_hal::display_unlock();
+    }
+
+    // Varre a pasta /sdcard/roms/gbc enquanto a splash e exibida
     scan_roms();
+
+    splash.waitRemaining();
     build_menu_screen();
+    if (emu_hal::display_lock(300)) {
+        splash.cleanup();
+        emu_hal::display_unlock();
+    }
 
     // Loop supervisor no app_main (gerencia transicoes MENU <-> PLAYING <-> PAUSED)
     while (true) {

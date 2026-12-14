@@ -1975,6 +1975,25 @@ rule C_STATIC_LIBRARY_LINKER____idf_SensorLib_
 #############################################
 # Rule for compiling CXX files.
 
+rule CXX_COMPILER____idf_apt_splash_unscanned_
+  depfile = $DEP_FILE
+  deps = gcc
+  command = ${LAUNCHER}${CODE_CHECK}/home/lucas/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-g++ $DEFINES $INCLUDES $FLAGS -MD -MT $out -MF $DEP_FILE -o $out -c $in
+  description = Building CXX object $out
+
+
+#############################################
+# Rule for linking C static library.
+
+rule C_STATIC_LIBRARY_LINKER____idf_apt_splash_
+  command = $PRE_LINK && /home/lucas/.espressif/tools/cmake/3.30.2/bin/cmake -E rm -f $TARGET_FILE && /home/lucas/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-ar qc $TARGET_FILE $LINK_FLAGS $in && /home/lucas/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-ranlib $TARGET_FILE && $POST_BUILD
+  description = Linking C static library $TARGET_FILE
+  restat = $RESTAT
+
+
+#############################################
+# Rule for compiling CXX files.
+
 rule CXX_COMPILER____idf_bsp_twatch_ultra_unscanned_
   depfile = $DEP_FILE
   deps = gcc

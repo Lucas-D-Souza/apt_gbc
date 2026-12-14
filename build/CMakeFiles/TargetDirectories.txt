@@ -890,6 +890,13 @@
 /home/lucas/repos/apt_gbc/build/esp-idf/SensorLib/CMakeFiles/install.dir
 /home/lucas/repos/apt_gbc/build/esp-idf/SensorLib/CMakeFiles/install/local.dir
 /home/lucas/repos/apt_gbc/build/esp-idf/SensorLib/CMakeFiles/install/strip.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/__idf_apt_splash.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/edit_cache.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/rebuild_cache.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/list_install_components.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/install.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/install/local.dir
+/home/lucas/repos/apt_gbc/build/esp-idf/apt_splash/CMakeFiles/install/strip.dir
 /home/lucas/repos/apt_gbc/build/esp-idf/bsp_twatch_ultra/CMakeFiles/__idf_bsp_twatch_ultra.dir
 /home/lucas/repos/apt_gbc/build/esp-idf/bsp_twatch_ultra/CMakeFiles/edit_cache.dir
 /home/lucas/repos/apt_gbc/build/esp-idf/bsp_twatch_ultra/CMakeFiles/rebuild_cache.dir
