@@ -99,6 +99,7 @@ RingbufHandle_t s_audio_rb   = nullptr;
 uint8_t  *s_rom_buf     = nullptr;
 uint16_t *s_gnuboy_fb   = nullptr;
 uint16_t *s_dma_buf[2]  = {nullptr, nullptr};
+DRAM_ATTR uint16_t s_land_cols[8][GB_HEIGHT] = {};
 
 std::string           s_cur_rom_path;
 std::string           s_cur_rom_name;
@@ -261,6 +262,27 @@ void IRAM_ATTR gbc_blit_landscape(const uint16_t *fb, uint8_t &cur_dma)
         cur_dma ^= 1U;
 
         int py_off  = slice * kLandSlicePy;
+        int sx_base = (kLandSlices - 1 - slice) * 8;
+
+        // Transpoe 8 colunas contiguas da PSRAM para DRAM em leitura sequencial por linha
+        const uint16_t *row_ptr = fb + sx_base;
+        for (int y = 0; y < GB_HEIGHT; y++) {
+            const uint32_t *r32 = reinterpret_cast<const uint32_t *>(row_ptr);
+            uint32_t w0 = r32[0];
+            uint32_t w1 = r32[1];
+            uint32_t w2 = r32[2];
+            uint32_t w3 = r32[3];
+            s_land_cols[0][y] = static_cast<uint16_t>(w0);
+            s_land_cols[1][y] = static_cast<uint16_t>(w0 >> 16);
+            s_land_cols[2][y] = static_cast<uint16_t>(w1);
+            s_land_cols[3][y] = static_cast<uint16_t>(w1 >> 16);
+            s_land_cols[4][y] = static_cast<uint16_t>(w2);
+            s_land_cols[5][y] = static_cast<uint16_t>(w2 >> 16);
+            s_land_cols[6][y] = static_cast<uint16_t>(w3);
+            s_land_cols[7][y] = static_cast<uint16_t>(w3 >> 16);
+            row_ptr += GB_WIDTH;
+        }
+
         int prev_sx = -1;
         uint16_t *dst_row = out;
 
@@ -272,19 +294,18 @@ void IRAM_ATTR gbc_blit_landscape(const uint16_t *fb, uint8_t &cur_dma)
             if (sx == prev_sx && r > 0) {
                 memcpy(dst_row, dst_row - kLandH, kLandH * sizeof(uint16_t));
             } else {
-                const uint16_t *col = &fb[sx];
+                const uint16_t *col = s_land_cols[sx - sx_base];
                 uint16_t *d = dst_row;
                 for (int i = 0; i < GB_HEIGHT; i += 4) {
-                    uint16_t p0 = col[0];
-                    uint16_t p1 = col[GB_WIDTH];
-                    uint16_t p2 = col[GB_WIDTH * 2];
-                    uint16_t p3 = col[GB_WIDTH * 3];
+                    uint16_t p0 = col[i + 0];
+                    uint16_t p1 = col[i + 1];
+                    uint16_t p2 = col[i + 2];
+                    uint16_t p3 = col[i + 3];
                     d[0]  = p0; d[1]  = p0; d[2]  = p0;
                     d[3]  = p1; d[4]  = p1;
                     d[5]  = p2; d[6]  = p2; d[7]  = p2;
                     d[8]  = p3; d[9]  = p3; d[10] = p3;
                     d += 11;
-                    col += GB_WIDTH * 4;
                 }
                 prev_sx = sx;
             }
@@ -478,7 +499,7 @@ void emulator_core_task(void *)
         // 2. Frameskip dinamico leve
         int64_t now_us = esp_timer_get_time();
         bool draw_this_frame = true;
-        if (now_us > next_frame_us + kFrameUs && consecutive_skips < 1) {
+        if (now_us > next_frame_us + kFrameUs && consecutive_skips < 3) {
             draw_this_frame = false;
             consecutive_skips++;
         } else {
@@ -1018,11 +1039,12 @@ bool start_rom_session(const RomEntry &rom)
     fclose(f);
 
     s_gnuboy_fb = static_cast<uint16_t *>(
-        heap_caps_calloc(GB_WIDTH * GB_HEIGHT, sizeof(uint16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+        heap_caps_calloc(GB_WIDTH * GB_HEIGHT, sizeof(uint16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     if (!s_gnuboy_fb) {
         s_gnuboy_fb = static_cast<uint16_t *>(
-            heap_caps_calloc(GB_WIDTH * GB_HEIGHT, sizeof(uint16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+            heap_caps_calloc(GB_WIDTH * GB_HEIGHT, sizeof(uint16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
     }
+
     s_dma_buf[0] = static_cast<uint16_t *>(
         heap_caps_calloc(kVideoW * kScaledChunk, sizeof(uint16_t), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
     s_dma_buf[1] = static_cast<uint16_t *>(
